@@ -1,0 +1,6 @@
+{
+  "name": "Sistem Pengajuan Cuti SMP Negeri 004 Jambi",
+  "description": "Sistem Informasi Pengajuan Cuti Guru dan Pegawai SMP Negeri 004 Jambi terintegrasi Google Spreadsheet dan Google Apps Script.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

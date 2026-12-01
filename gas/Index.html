@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pengajuan Cuti Guru & Pegawai — SMP Negeri 004 Jambi</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrious@4.0.2/dist/qrious.min.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Public Sans', system-ui, sans-serif; background-color: #f8fafc; color: #0f172a; }
+    h1, h2, h3, h4, .font-display { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
+    .font-mono-tabular { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    @media print {
+      body { background: #ffffff !important; color: #000000 !important; }
+      .no-print { display: none !important; }
+      .print-only { display: block !important; }
+      #printAreaSurat, #printAreaLaporan { display: block !important; width: 100% !important; }
+      @page { size: A4 portrait; margin: 14mm; }
+    }
+  </style>
+</head>
+<body class="relative min-h-screen bg-slate-50/75 text-slate-900">
+  <img id="gasBgPhoto" src="" alt="" aria-hidden="true" referrerpolicy="no-referrer" class="hidden fixed inset-0 w-full h-full object-cover object-center opacity-25 pointer-events-none select-none z-0 no-print" />
+
+  <!-- ===================== HALAMAN PUBLIK (LANDING PAGE) ===================== -->
+  <div id="landingView" class="relative z-10 no-print min-h-screen flex flex-col">
+    <!-- Top Bar 3-Zona -->
+    <header class="bg-white/90 backdrop-blur-md border-b border-slate-200 sticky top-0 z-30">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4 sm:gap-8">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <button type="button" onclick="toggleLandingMobileMenu()" class="md:hidden w-9 h-9 rounded-lg border border-slate-200 bg-white text-slate-700 flex items-center justify-center shrink-0" aria-label="Menu navigasi">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+          <a href="#top" class="font-display font-bold text-base sm:text-lg text-slate-900 truncate">
+            GENTALA CUTI
+          </a>
+        </div>
+        <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600">
+          <a href="#top" class="hover:text-teal-700 transition-colors whitespace-nowrap shrink-0">Beranda</a>
+          <a href="#layanan" class="hover:text-teal-700 transition-colors whitespace-nowrap shrink-0">Layanan Utama</a>
+          <a href="#cek-status" class="hover:text-teal-700 transition-colors whitespace-nowrap shrink-0">Cek Status</a>
+          <a href="#alur" class="hover:text-teal-700 transition-colors whitespace-nowrap shrink-0">Alur Persetujuan</a>
+        </nav>
+        <button onclick="openLoginModal()" class="px-3.5 sm:px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-medium rounded-lg transition-colors whitespace-nowrap shrink-0">
+          Akses Login
+        </button>
+      </div>
+      <div id="landingMobileMenu" class="hidden md:hidden border-t border-slate-200 bg-white px-4 py-2.5 space-y-1 text-sm font-medium text-slate-700">
+        <a href="#top" onclick="toggleLandingMobileMenu(false)" class="block px-3 py-2 rounded-lg hover:bg-slate-100">Beranda</a>
+        <a href="#layanan" onclick="toggleLandingMobileMenu(false)" class="block px-3 py-2 rounded-lg hover:bg-slate-100">Layanan Utama</a>
+        <a href="#cek-status" onclick="toggleLandingMobileMenu(false)" class="block px-3 py-2 rounded-lg hover:bg-slate-100">Cek Status</a>
+        <a href="#alur" onclick="toggleLandingMobileMenu(false)" class="block px-3 py-2 rounded-lg hover:bg-slate-100">Alur Persetujuan</a>
+      </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section id="top" class="bg-white/75 backdrop-blur-[2px] border-b border-slate-200">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-12 lg:py-16 grid lg:grid-cols-12 gap-8 items-stretch">
+        <div class="lg:col-span-7 space-y-5 flex flex-col justify-between">
+          <div class="space-y-4">
+            <div class="flex items-center gap-3">
+              <div id="landingLogoWrap" class="w-16 h-16 rounded-xl border border-slate-200 bg-white flex items-center justify-center shrink-0 overflow-hidden p-1.5">
+                <svg viewBox="0 0 64 64" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" aria-label="Logo Sekolah">
+                  <circle cx="32" cy="32" r="29" fill="#0f766e" fill-opacity="0.08" stroke="#0f766e" stroke-width="2" />
+                  <path d="M32 10 L50 18 V33 C50 44 41 51 32 55 C23 51 14 44 14 33 V18 Z" fill="#0f172a" />
+                  <path d="M21 26 Q26.5 23 32 26 Q37.5 23 43 26 V39 Q37.5 36 32 39 Q26.5 36 21 39 Z" fill="#ffffff" />
+                  <path d="M32 14 C34.5 17 34.5 20 32 22 C29.5 20 29.5 17 32 14 Z" fill="#f59e0b" />
+                </svg>
+              </div>
+              <div class="text-xs text-slate-600 leading-relaxed">
+                <div class="font-semibold text-slate-800">PEMERINTAH KOTA JAMBI · DINAS PENDIDIKAN</div>
+                <div class="font-semibold text-teal-700">SMP NEGERI 004 JAMBI</div>
+              </div>
+            </div>
+            <h1 class="font-display text-3xl sm:text-4xl lg:text-5xl font-bold text-slate-900 tracking-tight leading-[1.15]">
+              <span class="block">GENTALA CUTI</span>
+              <span class="block text-xl sm:text-2xl lg:text-[1.75rem] font-semibold text-slate-800 mt-1">(Gerbang Elektronik Layanan Cuti)</span>
+              <span id="landingHeroInstansi" class="block text-teal-700 mt-1">SMP NEGERI 004 JAMBI</span>
+            </h1>
+            <p class="text-slate-600 text-base sm:text-lg max-w-2xl leading-relaxed">
+              Portal pengajuan izin cuti guru dan tenaga kependidikan secara daring, transparan, dan terdokumentasi otomatis melalui verifikasi berjenjang Kepala Tata Usaha serta Kepala Sekolah.
+            </p>
+          </div>
+
+          <!-- Widget Cek Status Cepat -->
+          <div id="cek-status" class="bg-slate-50 border border-slate-200 rounded-xl p-5 space-y-3">
+            <div>
+              <h2 class="font-display font-semibold text-base text-slate-900">Cek Status Pengajuan Cepat</h2>
+              <p class="text-xs text-slate-500 mt-1">Masukkan NIP atau ID Pengajuan (contoh: CT-20261116-001)</p>
+            </div>
+            <form onsubmit="handleCekStatus(event)" class="flex gap-2">
+              <input id="inputCekStatus" type="text" placeholder="NIP atau ID Pengajuan..." class="flex-1 min-w-0 px-3.5 py-2.5 bg-white border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-teal-600" />
+              <button type="submit" class="px-4 py-2.5 bg-teal-700 hover:bg-teal-800 text-white text-sm font-medium rounded-lg transition-colors whitespace-nowrap shrink-0">
+                <i class="fa-solid fa-magnifying-glass mr-1.5"></i>Lacak
+              </button>
+            </form>
+            <div id="hasilCekStatus" class="hidden space-y-2 max-h-64 overflow-y-auto pt-2 border-t border-slate-200"></div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 flex flex-col">
+          <div id="landingHeroWrap" class="relative w-full aspect-[16/10] lg:aspect-auto lg:h-full lg:min-h-[360px] rounded-xl overflow-hidden border border-slate-200 bg-slate-100 flex items-center justify-center">
+            <div class="text-center p-6 text-slate-500 text-xs">
+              <i class="fa-solid fa-building-columns text-3xl text-slate-400 mb-2"></i>
+              <div class="font-semibold text-slate-700">SMP Negeri 004 Jambi</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2 Kartu Pop-up Utama di Tengah Layar -->
+    <main id="layanan" class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-12">
+      <div class="text-center max-w-xl mx-auto mb-8">
+        <h2 class="font-display text-2xl font-bold text-slate-900">Pilih Layanan Portal Cuti</h2>
+        <p class="text-sm text-slate-600 mt-1.5">Ajukan cuti langsung tanpa akun atau masuk ke dasbor pejabat berwenang.</p>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-6">
+        <!-- Kartu 1: Ingin Cuti?? -->
+        <button type="button" onclick="openPengajuanModal()" class="group text-left bg-white border border-slate-200 hover:border-teal-600 rounded-2xl p-8 transition-all hover:shadow-md flex flex-col justify-between gap-6">
+          <div class="space-y-4">
+            <div class="w-12 h-12 rounded-xl bg-teal-50 border border-teal-100 text-teal-700 flex items-center justify-center text-xl">
+              <i class="fa-solid fa-file-signature"></i>
+            </div>
+            <div>
+              <h3 class="font-display text-xl font-bold text-slate-900 group-hover:text-teal-700 transition-colors">
+                Ingin Cuti??
+              </h3>
+              <p class="text-sm text-slate-600 mt-2 leading-relaxed">
+                Layanan pengajuan cuti mandiri untuk guru dan pegawai SMP Negeri 004 Jambi menggunakan kode akses NIP terdaftar. Hitung hari kerja otomatis dan unggah dokumen pendukung.
+              </p>
+            </div>
+          </div>
+          <div class="flex items-center justify-between pt-4 border-t border-slate-100 text-sm font-semibold text-teal-700">
+            <span>Buka Formulir Pengajuan</span>
+            <i class="fa-solid fa-arrow-right group-hover:translate-x-1 transition-transform"></i>
+          </div>
+        </button>
+
+        <!-- Kartu 2: Akses Login -->
+        <button type="button" onclick="openLoginModal()" class="group text-left bg-white border border-slate-200 hover:border-slate-900 rounded-2xl p-8 transition-all hover:shadow-md flex flex-col justify-between gap-6">
+          <div class="space-y-4">
+            <div class="w-12 h-12 rounded-xl bg-slate-100 border border-slate-200 text-slate-800 flex items-center justify-center text-xl">
+              <i class="fa-solid fa-shield-halved"></i>
+            </div>
+            <div>
+              <h3 class="font-display text-xl font-bold text-slate-900">
+                Akses Login
+              </h3>
+              <p class="text-sm text-slate-600 mt-2 leading-relaxed">
+                Masuk ke panel verifikasi dan administrasi khusus Kepala Tata Usaha, Kepala Sekolah, dan Administrator Kepegawaian untuk memproses izin cuti serta mencetak laporan resmi.
+              </p>
+            </div>
+          </div>
+          <div class="flex items-center justify-between pt-4 border-t border-slate-100 text-sm font-semibold text-slate-900">
+            <span>Masuk ke Dasbor Pejabat</span>
+            <i class="fa-solid fa-arrow-right group-hover:translate-x-1 transition-transform"></i>
+          </div>
+        </button>
+      </div>
+
+      <!-- Alur Persetujuan -->
+      <section id="alur" class="mt-14 pt-10 border-t border-slate-200">
+        <h3 class="font-display text-lg font-bold text-slate-900 mb-5">Alur Verifikasi Berjenjang</h3>
+        <div class="grid sm:grid-cols-3 gap-6 text-sm">
+          <div class="bg-white border border-slate-200 rounded-xl p-5 space-y-2">
+            <div class="font-mono-tabular text-xs font-semibold text-teal-700">01. PENGAJUAN PEGAWAI</div>
+            <p class="font-semibold text-slate-900">Isi Formulir & Lampiran</p>
+            <p class="text-slate-600 text-xs leading-relaxed">Pegawai memilih nama/NIP, sistem memvalidasi sisa kuota cuti tahunan serta menghitung hari kerja efektif otomatis.</p>
+          </div>
+          <div class="bg-white border border-slate-200 rounded-xl p-5 space-y-2">
+            <div class="font-mono-tabular text-xs font-semibold text-teal-700">02. VERIFIKASI KEPALA TU</div>
+            <p class="font-semibold text-slate-900">Pemeriksaan Berkas Tahap 1</p>
+            <p class="text-slate-600 text-xs leading-relaxed">Kepala Tata Usaha memeriksa kelengkapan dokumen di Google Drive dan sisa cuti sebelum meneruskan ke Kepala Sekolah.</p>
+          </div>
+          <div class="bg-white border border-slate-200 rounded-xl p-5 space-y-2">
+            <div class="font-mono-tabular text-xs font-semibold text-teal-700">03. PERSETUJUAN KEPSEK</div>
+            <p class="font-semibold text-slate-900">Keputusan Final & Cetak Surat</p>
+            <p class="text-slate-600 text-xs leading-relaxed">Persetujuan Kepala Sekolah otomatis memotong sisa cuti tahunan dan menerbitkan blangko Surat Izin Cuti resmi.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="bg-white border-t border-slate-200 py-5 text-center text-xs text-slate-500">
+      <span id="footerInstansi">SMP Negeri 004 Jambi</span> · Sistem Informasi Pengajuan Cuti Guru & Pegawai
+    </footer>
+  </div>
+
+  <!-- ===================== MODAL KODE AKSES NIP PENGAJUAN CUTI ===================== -->
+  <div id="modalAccessGate" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 no-print">
+    <div class="bg-white border border-slate-200 rounded-2xl w-full max-w-md shadow-xl overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-xl bg-teal-50 border border-teal-200 text-teal-700 flex items-center justify-center shrink-0">
+            <i id="gateHeaderIcon" class="fa-solid fa-lock"></i>
+          </div>
+          <div class="min-w-0">
+            <h3 class="font-display text-base sm:text-lg font-bold text-slate-900 truncate">Kode Akses Pengajuan Cuti</h3>
+            <p class="text-xs text-slate-500 truncate">SMP Negeri 004 Jambi</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeModal('modalAccessGate')" class="w-9 h-9 rounded-lg text-slate-500 hover:bg-slate-100 flex items-center justify-center shrink-0" aria-label="Tutup">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div id="gateLockedBox" class="hidden p-6 space-y-4">
+        <div class="bg-red-50 border border-red-200 rounded-xl p-4 space-y-2.5">
+          <div class="flex items-center gap-2 text-red-700 font-semibold text-sm">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+            <span>Akses Pengajuan Cuti Ditangguhkan Sementara</span>
+          </div>
+          <p class="text-xs text-red-700 leading-relaxed">
+            Anda telah melewati batas maksimal 3 kali kesalahan memasukkan kode akses NIP. Silakan menunggu 60 menit sebelum dapat mencoba kembali.
+          </p>
+          <div class="pt-2 border-t border-red-200 flex items-center justify-between text-xs">
+            <span class="text-red-700 font-medium">Sisa waktu tunggu</span>
+            <span id="gateCountdownText" class="font-mono-tabular text-base font-bold text-red-800">60:00</span>
+          </div>
+        </div>
+        <div class="flex justify-end">
+          <button type="button" onclick="closeModal('modalAccessGate')" class="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white text-sm font-medium rounded-lg">Kembali ke Beranda</button>
+        </div>
+      </div>
+
+      <form id="gateFormBox" onsubmit="verifyAccessGate(event)" class="p-6 space-y-4">
+        <p class="text-xs text-slate-600 leading-relaxed">
+          Masukkan password / kode akses menggunakan <strong>NIP Guru atau Pegawai</strong> yang telah terdata di sistem untuk membuka formulir pengajuan cuti.
+        </p>
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <label for="gateNipInput" class="block text-xs font-semibold text-slate-700">Password / Kode Akses (NIP Terdaftar) <span class="text-red-600">*</span></label>
+            <span id="gateAttemptsText" class="text-xs font-mono-tabular text-slate-500">Sisa percobaan: 3/3</span>
+          </div>
+          <div class="relative">
+            <input id="gateNipInput" type="password" inputmode="numeric" autocomplete="off" required placeholder="Masukkan NIP terdaftar Anda..." class="w-full pl-3.5 pr-11 py-2.5 border border-slate-300 rounded-lg text-sm font-mono-tabular focus:outline-none focus:ring-2 focus:ring-teal-600" />
+            <button type="button" onclick="toggleGateInputVisibility()" class="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-md text-slate-500 hover:text-slate-800 hover:bg-slate-100 flex items-center justify-center" aria-label="Tampilkan atau sembunyikan kode akses">
+              <i id="gateEyeIcon" class="fa-solid fa-eye"></i>
+            </button>
+          </div>
+        </div>
+        <div id="gateErrorBox" class="hidden bg-red-50 border border-red-200 rounded-xl p-3 flex items-start gap-2.5 text-xs text-red-700 leading-relaxed">
+          <i class="fa-solid fa-triangle-exclamation mt-0.5 text-red-600"></i>
+          <span id="gateErrorText"></span>
+        </div>
+        <div class="bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 flex items-center gap-2.5 text-xs text-slate-600">
+          <i class="fa-solid fa-shield-halved text-teal-700"></i>
+          <span>Maksimal 3 kali percobaan. Gagal 3 kali akan mengunci akses selama 60 menit.</span>
+        </div>
+        <div class="pt-2 border-t border-slate-200 flex items-center justify-end gap-3">
+          <button type="button" onclick="closeModal('modalAccessGate')" class="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-lg">Batal</button>
+          <button type="submit" class="px-4 py-2 bg-teal-700 hover:bg-teal-800 text-white text-sm font-semibold rounded-lg">Buka Formulir Cuti</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================== MODAL FORM PENGAJUAN CUTI ===================== -->
+  <div id="modalPengajuan" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4 no-print">
+    <div class="bg-white border border-slate-200 rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto shadow-xl">
+      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between sticky top-0 bg-white z-10">
+        <div>
+          <h3 class="font-display text-lg font-bold text-slate-900">Formulir Pengajuan Cuti</h3>
+          <p class="text-xs text-slate-500">Lengkapi data permohonan cuti di bawah ini.</p>
+        </div>
+        <button type="button" onclick="closePengajuanModal()" class="w-8 h-8 rounded-lg text-slate-500 hover:bg-slate-100 flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <form id="formPengajuan" onsubmit="submitFormPengajuan(event)" class="p-6 space-y-5">
+        <div class="flex items-center gap-2 text-xs text-teal-700 font-medium bg-teal-50/70 border border-teal-200 rounded-xl px-3.5 py-2.5">
+          <i class="fa-solid fa-shield-halved"></i>
+          <span id="verifiedGateBanner">Kode akses NIP terverifikasi.</span>
+        </div>
+
+        <!-- Data Pegawai Terverifikasi -->
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">NIP Pegawai <span class="text-red-600">*</span></label>
+            <input id="reqNipInput" type="text" required readonly class="w-full px-3 py-2 border border-slate-200 bg-slate-100 text-slate-800 rounded-lg text-sm font-mono-tabular cursor-not-allowed" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Nama Guru / Pegawai <span class="text-red-600">*</span></label>
+            <input id="reqPegawaiNama" type="text" required readonly class="w-full px-3 py-2 border border-slate-200 bg-slate-100 text-slate-800 rounded-lg text-sm font-medium cursor-not-allowed" />
+            <input id="reqPegawaiSelect" type="hidden" />
+          </div>
+        </div>
+
+        <!-- Ringkasan Auto-Fill Pegawai -->
+        <div id="infoPegawaiBox" class="hidden bg-slate-50 border border-slate-200 rounded-xl p-4 grid sm:grid-cols-3 gap-3 text-xs">
+          <div>
+            <span class="text-slate-500 block">Jabatan / Pangkat</span>
+            <span id="infoJabatan" class="font-semibold text-slate-900">-</span>
+          </div>
+          <div>
+            <span class="text-slate-500 block">Masa Kerja</span>
+            <span id="infoMasaKerja" class="font-semibold text-slate-900">-</span>
+          </div>
+          <div>
+            <span class="text-slate-500 block">Sisa Cuti Tahunan</span>
+            <span id="infoSisaCuti" class="font-mono-tabular font-bold text-teal-700 text-sm">0 Hari</span>
+          </div>
+        </div>
+
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Jenis Cuti <span class="text-red-600">*</span></label>
+            <select id="reqJenisCuti" onchange="hitungDurasiForm()" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teal-600" required></select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Estimasi Hari Kerja</label>
+            <div id="reqLamaHariPreview" class="px-3 py-2 bg-slate-100 border border-slate-200 rounded-lg text-sm font-mono-tabular font-semibold text-slate-900">
+              0 Hari Kerja
+            </div>
+          </div>
+        </div>
+
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Tanggal Mulai <span class="text-red-600">*</span></label>
+            <input id="reqTglMulai" type="date" onchange="hitungDurasiForm()" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-teal-600" required />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Tanggal Selesai <span class="text-red-600">*</span></label>
+            <input id="reqTglSelesai" type="date" onchange="hitungDurasiForm()" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-teal-600" required />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1.5">Alasan Cuti <span class="text-red-600">*</span></label>
+          <textarea id="reqAlasan" rows="2" placeholder="Jelaskan alasan pengajuan cuti secara singkat dan jelas..." class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-teal-600" required></textarea>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1.5">Alamat Lengkap Selama Menjalankan Cuti <span class="text-red-600">*</span></label>
+          <input id="reqAlamat" type="text" placeholder="Alamat tempat tinggal & nomor kontak aktif selama cuti..." class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-teal-600" required />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1.5">Lampiran Berkas Pendukung (PDF / JPG / PNG, maks. 5MB) <span class="text-red-600">*Wajib</span></label>
+          <input id="reqFile" type="file" required accept=".pdf,.jpg,.jpeg,.png" class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border file:border-slate-300 file:text-xs file:font-semibold file:bg-slate-50 file:text-slate-700 hover:file:bg-slate-100" />
+          <p id="reqLampiranHint" class="text-xs text-slate-500 mt-1">Wajib melampirkan dokumen pendukung untuk seluruh jenis pengajuan cuti (otomatis tersimpan ke folder Google Drive sekolah).</p>
+        </div>
+
+        <div class="pt-3 border-t border-slate-200 flex items-center justify-end gap-3">
+          <button type="button" onclick="closePengajuanModal()" class="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-lg">Batal</button>
+          <button type="submit" id="btnSubmitPengajuan" class="px-5 py-2.5 bg-teal-700 hover:bg-teal-800 text-white text-sm font-semibold rounded-lg transition-colors">
+            <i class="fa-solid fa-paper-plane mr-1.5"></i>Kirim Pengajuan Cuti
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================== MODAL LOGIN ===================== -->
+  <div id="modalLogin" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4 no-print">
+    <div class="bg-white border border-slate-200 rounded-2xl w-full max-w-md shadow-xl overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+        <div>
+          <h3 class="font-display text-lg font-bold text-slate-900">Akses Login Pejabat & Admin</h3>
+          <p class="text-xs text-slate-500">SMP Negeri 004 Jambi</p>
+        </div>
+        <button type="button" onclick="closeModal('modalLogin')" class="w-8 h-8 rounded-lg text-slate-500 hover:bg-slate-100 flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <form onsubmit="handleLogin(event)" class="p-6 space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1.5">Username</label>
+          <input id="loginUsername" type="text" required placeholder="Masukkan username..." class="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-teal-600" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1.5">Password</label>
+          <input id="loginPassword" type="password" required placeholder="Masukkan password..." class="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-teal-600" />
+        </div>
+        <button type="submit" id="btnSubmitLogin" class="w-full py-2.5 bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold rounded-lg transition-colors">
+          Masuk ke Dasbor
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================== DASHBOARD MULTI-ROLE ===================== -->
+  <div id="dashboardView" class="hidden relative z-10 min-h-screen flex no-print">
+    <!-- Backdrop Drawer Mobile (< md) -->
+    <div id="dashDrawerBackdrop" onclick="toggleMobileSidebar(false)" class="hidden fixed inset-0 z-40 bg-slate-950/60 backdrop-blur-xs md:hidden"></div>
+
+    <!-- Responsive Sidebar (Slide-over Drawer di Android/iPhone, Sticky di Tablet/iPad/Desktop) -->
+    <aside id="dashSidebar" class="fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] -translate-x-full md:translate-x-0 md:static md:w-64 bg-slate-900 text-slate-100 flex flex-col shrink-0 transition-transform duration-200">
+      <div class="p-4 sm:p-5 border-b border-slate-800 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div id="dashSidebarLogo" class="w-9 h-9 rounded-lg bg-white p-1 flex items-center justify-center shrink-0 overflow-hidden hidden"></div>
+          <div class="min-w-0">
+            <div class="font-display font-bold text-sm sm:text-base text-white truncate">SMP Negeri 004 Jambi</div>
+            <div id="dashRoleLabel" class="text-xs text-teal-400 mt-0.5 font-medium truncate">-</div>
+          </div>
+        </div>
+        <button type="button" onclick="toggleMobileSidebar(false)" class="md:hidden w-8 h-8 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 flex items-center justify-center shrink-0" aria-label="Tutup menu">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <nav id="dashSidebarNav" class="flex-1 p-3 space-y-1 text-sm overflow-y-auto"></nav>
+      <div class="p-4 border-t border-slate-800 space-y-3">
+        <div class="text-xs">
+          <div id="dashUserName" class="font-semibold text-white truncate">-</div>
+          <div id="dashUserNip" class="text-slate-400 font-mono-tabular text-[11px] truncate">-</div>
+        </div>
+        <button onclick="logout()" class="w-full px-3 py-2 bg-slate-800 hover:bg-red-900/60 text-slate-200 rounded-lg text-xs font-medium flex items-center justify-center gap-2 transition-colors">
+          <i class="fa-solid fa-right-from-bracket"></i>Keluar
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <header class="h-16 bg-white/90 backdrop-blur-sm border-b border-slate-200 px-4 sm:px-6 flex items-center justify-between gap-3 sticky top-0 z-20">
+        <div class="flex items-center gap-3 min-w-0">
+          <button type="button" onclick="toggleMobileSidebar(true)" class="md:hidden w-9 h-9 rounded-lg border border-slate-200 bg-white text-slate-700 flex items-center justify-center shrink-0" aria-label="Buka menu">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+          <h2 id="dashPageTitle" class="font-display font-bold text-base sm:text-lg text-slate-900 truncate">Ringkasan Dasbor</h2>
+        </div>
+        <button onclick="refreshDashboardData()" class="px-3 sm:px-3.5 py-1.5 border border-slate-200 bg-white hover:bg-slate-50 rounded-lg text-xs font-medium text-slate-700 whitespace-nowrap shrink-0">
+          <i class="fa-solid fa-rotate mr-1.5"></i><span class="hidden sm:inline">Muat Ulang Data</span>
+        </button>
+      </header>
+      <main id="dashMainContent" class="flex-1 p-4 sm:p-6 space-y-6 overflow-x-auto"></main>
+    </div>
+  </div>
+
+  <!-- ===================== AREA CETAK SURAT & LAPORAN ===================== -->
+  <div id="printAreaSurat" class="hidden print-only bg-white p-8 max-w-4xl mx-auto"></div>
+  <div id="printAreaLaporan" class="hidden print-only bg-white p-6 max-w-6xl mx-auto"></div>
+
+  <?!= include('JavaScript'); ?>
+</body>
+</html>
